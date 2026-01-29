@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PromptVault</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #09090f;
+        --bg-mesh: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.12), transparent),
+                   radial-gradient(ellipse 60% 40% at 100% 50%, rgba(139, 92, 246, 0.06), transparent),
+                   radial-gradient(ellipse 60% 40% at 0% 80%, rgba(59, 130, 246, 0.05), transparent);
+        --surface: rgba(18, 18, 28, 0.85);
+        --surface-elevated: rgba(26, 27, 42, 0.9);
+        --border: rgba(148, 163, 184, 0.1);
+        --border-focus: rgba(99, 102, 241, 0.5);
+        --text: #f4f4f5;
+        --text-muted: #a1a1aa;
+        --accent: #6366f1;
+        --accent-hover: #818cf8;
+        --accent-glow: rgba(99, 102, 241, 0.35);
+        --accent-dim: rgba(99, 102, 241, 0.12);
+        --success: #22c55e;
+        --error: #f87171;
+        --radius: 14px;
+        --radius-sm: 10px;
+        --radius-lg: 18px;
+        --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+        --shadow-card: 0 1px 0 rgba(255,255,255,0.03) inset, 0 8px 32px rgba(0,0,0,0.4);
+      }
+      * { box-sizing: border-box; }
+      body {
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        background: var(--bg);
+        background-image: var(--bg-mesh);
+        background-attachment: fixed;
+        color: var(--text);
+        margin: 0;
+        min-height: 100vh;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      .app {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 2.5rem 1.75rem;
+      }
+      .brand {
+        font-size: 1.75rem;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        margin-bottom: 0.35rem;
+        background: linear-gradient(135deg, #fff 35%, #c4b5fd 70%, #94a3b8);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .subtitle {
+        color: var(--text-muted);
+        font-size: 0.9375rem;
+        margin-bottom: 2.25rem;
+        max-width: 32rem;
+      }
+      .card {
+        background: var(--surface);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 1.75rem 2rem;
+        margin-bottom: 1.75rem;
+        box-shadow: var(--shadow-card);
+        transition: border-color 0.2s, box-shadow 0.2s;
+      }
+      .card:hover { border-color: rgba(148, 163, 184, 0.16); }
+      .card-title {
+        font-size: 1.0625rem;
+        font-weight: 600;
+        color: var(--text);
+        margin: 0 0 0.4rem 0;
+        letter-spacing: -0.01em;
+      }
+      .card-desc {
+        color: var(--text-muted);
+        font-size: 0.8125rem;
+        margin-bottom: 1.25rem;
+        line-height: 1.5;
+      }
+      .row {
+        display: flex;
+        gap: 0.875rem;
+        margin-top: 0.875rem;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      input, textarea {
+        font-family: inherit;
+        font-size: 0.9375rem;
+        padding: 0.7rem 1.1rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background: var(--surface-elevated);
+        color: var(--text);
+        transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      }
+      input::placeholder, textarea::placeholder { color: var(--text-muted); opacity: 0.75; }
+      input:focus, textarea:focus {
+        outline: none;
+        border-color: var(--border-focus);
+        box-shadow: 0 0 0 3px var(--accent-dim);
+        background: rgba(30, 31, 48, 0.95);
+      }
+      input { flex: 1; min-width: 140px; }
+      textarea { width: 100%; min-height: 84px; resize: vertical; line-height: 1.5; }
+      .btn {
+        font-family: inherit;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        padding: 0.65rem 1.35rem;
+        border-radius: var(--radius-sm);
+        border: none;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      }
+      .btn:hover { transform: translateY(-1px); }
+      .btn:active { transform: translateY(0); }
+      .btn-primary {
+        background: linear-gradient(180deg, var(--accent) 0%, #5558e3 100%);
+        color: white;
+        box-shadow: 0 2px 8px var(--accent-dim);
+      }
+      .btn-primary:hover:not(:disabled) {
+        background: linear-gradient(180deg, var(--accent-hover) 0%, var(--accent) 100%);
+        box-shadow: 0 4px 14px var(--accent-glow);
+      }
+      .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; }
+      .btn-sm { padding: 0.45rem 0.9rem; font-size: 0.8125rem; }
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 0.9375rem;
+        margin-bottom: 1.75rem;
+        padding: 0.5rem 0.25rem 0.5rem 0;
+        border-radius: var(--radius-sm);
+        transition: color 0.2s;
+      }
+      .back-link:hover { color: var(--accent); }
+      .project-grid {
+        display: grid;
+        gap: 1.25rem;
+        margin-top: 1.25rem;
+      }
+      .project-card {
+        display: block;
+        padding: 1.5rem 1.75rem;
+        background: var(--surface-elevated);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        color: inherit;
+        text-decoration: none;
+        transition: border-color 0.2s, background 0.2s, transform 0.2s, box-shadow 0.2s;
+      }
+      .project-card:hover {
+        border-color: rgba(99, 102, 241, 0.4);
+        background: rgba(30, 31, 48, 0.95);
+        transform: translateY(-3px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(99, 102, 241, 0.1);
+      }
+      .project-card strong { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.01em; }
+      .project-card .id { color: var(--text-muted); font-size: 0.8125rem; font-weight: 500; opacity: 0.85; }
+      .empty-state {
+        text-align: center;
+        padding: 2.5rem 1.5rem;
+        color: var(--text-muted);
+        font-size: 0.9375rem;
+        line-height: 1.5;
+      }
+      .error-msg {
+        color: var(--error);
+        font-size: 0.875rem;
+        margin-top: 0.75rem;
+      }
+      .snippet-item {
+        background: var(--surface-elevated);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 1.1rem 1.35rem;
+        margin-top: 0.85rem;
+        transition: border-color 0.2s, background 0.2s;
+      }
+      .snippet-item:hover { border-color: rgba(148, 163, 184, 0.18); }
+      .exp-block {
+        background: var(--surface-elevated);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.5rem 1.75rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        transition: border-color 0.2s;
+      }
+      .exp-block:hover { border-color: rgba(148, 163, 184, 0.15); }
+      .exp-block .meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.35rem; }
+      .runs-container { margin-top: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; }
+      .run-bubble {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 1rem 1.25rem;
+        font-size: 0.875rem;
+        border-left: 3px solid var(--accent);
+        transition: border-color 0.2s, box-shadow 0.2s;
+      }
+      .run-bubble:hover { border-left-color: var(--accent-hover); }
+      .run-bubble .label {
+        font-size: 0.6875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--accent);
+        margin-bottom: 0.4rem;
+      }
+      .run-bubble .response {
+        color: var(--text-muted);
+        margin-top: 0.6rem;
+        padding-top: 0.6rem;
+        border-top: 1px solid var(--border);
+        line-height: 1.5;
+      }
+      #project-detail { display: none; }
+      #project-list { display: block; }
+      .form-grid { display: grid; gap: 1rem; margin-top: 1rem; }
+      .form-grid .full { grid-column: 1 / -1; }
+    </style>
+  </head>
+  <body>
+    <div id="project-list" class="app">
+      <div class="brand">PromptVault</div>
+      <p class="subtitle">Create projects, add context snippets, and run experiments with your data.</p>
+
+      <div class="card">
+        <h2 class="card-title">Create project</h2>
+        <div class="row">
+          <input id="project-name" placeholder="Project name" autocomplete="off" />
+          <button id="create-btn" class="btn btn-primary">Create</button>
+        </div>
+        <div id="error" class="error-msg" style="display: none"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Projects</h2>
+        <p id="empty" class="empty-state">No projects yet. Create one to get started.</p>
+        <div id="projects" class="project-grid"></div>
+      </div>
+    </div>
+
+    <div id="project-detail" class="app">
+      <a href="#" id="back-link" class="back-link">← Back to projects</a>
+      <div class="brand" id="project-title">Project</div>
+      <p class="subtitle">Add snippets as context, then create experiments and run them.</p>
+
+      <div class="card">
+        <h2 class="card-title">Snippets (project context)</h2>
+        <p class="card-desc">Short texts (e.g. refund policy, FAQ) are sent to the model when you run an experiment.</p>
+        <div class="row">
+          <input id="snippet-title" placeholder="Title (e.g. Refund policy)" style="min-width: 180px;" />
+          <textarea id="snippet-content" placeholder="Content…" style="min-height: 60px; flex: 1;"></textarea>
+        </div>
+        <div class="row" style="margin-top: 0.75rem;">
+          <button id="add-snippet-btn" class="btn btn-primary">Add snippet</button>
+        </div>
+        <div id="snippet-error" class="error-msg" style="display: none;"></div>
+        <p id="no-snippets" class="empty-state" style="margin-top: 1rem; padding: 1.5rem;">No snippets yet.</p>
+        <ul id="snippets-list" style="list-style: none; padding: 0; margin: 0;"></ul>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Add experiment</h2>
+        <p class="card-desc">Name, model, temperature, and system prompt for this experiment.</p>
+        <div class="form-grid" style="grid-template-columns: 1fr 1fr auto;">
+          <input id="exp-name" placeholder="Experiment name" />
+          <input id="exp-model" placeholder="Model (e.g. gpt-4o)" value="gpt-4o" />
+          <input id="exp-temp" type="number" placeholder="Temp" value="0.7" step="0.1" min="0" max="2" style="min-width: 70px;" />
+        </div>
+        <div class="row" style="margin-top: 0.75rem;">
+          <textarea id="exp-prompt" placeholder="System prompt (e.g. You are a helpful assistant.)" style="flex: 1;">You are a helpful assistant.</textarea>
+        </div>
+        <div class="row" style="margin-top: 0.75rem;">
+          <button id="add-exp-btn" class="btn btn-primary">Add experiment</button>
+        </div>
+        <div id="exp-error" class="error-msg" style="display: none"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Experiments &amp; runs</h2>
+        <p id="no-exps" class="empty-state" style="padding: 1.5rem;">No experiments yet. Add one above.</p>
+        <div id="experiments-list"></div>
+      </div>
+    </div>
+
+    <script>
+      const API = "http://127.0.0.1:8000";
+      let currentProjectId = null;
+
+      const nameInput = document.getElementById("project-name");
+      const createBtn = document.getElementById("create-btn");
+      const listEl = document.getElementById("projects");
+      const emptyEl = document.getElementById("empty");
+      const errorEl = document.getElementById("error");
+
+      const projectListEl = document.getElementById("project-list");
+      const projectDetailEl = document.getElementById("project-detail");
+      const projectTitleEl = document.getElementById("project-title");
+      const backLink = document.getElementById("back-link");
+      const expName = document.getElementById("exp-name");
+      const expModel = document.getElementById("exp-model");
+      const expTemp = document.getElementById("exp-temp");
+      const expPrompt = document.getElementById("exp-prompt");
+      const addExpBtn = document.getElementById("add-exp-btn");
+      const expErrorEl = document.getElementById("exp-error");
+      const noExpsEl = document.getElementById("no-exps");
+      const experimentsListEl = document.getElementById("experiments-list");
+      const snippetTitle = document.getElementById("snippet-title");
+      const snippetContent = document.getElementById("snippet-content");
+      const addSnippetBtn = document.getElementById("add-snippet-btn");
+      const snippetErrorEl = document.getElementById("snippet-error");
+      const noSnippetsEl = document.getElementById("no-snippets");
+      const snippetsListEl = document.getElementById("snippets-list");
+
+      function showError(el, msg) {
+        el.textContent = msg;
+        el.style.display = "block";
+      }
+      function clearError(el) {
+        el.textContent = "";
+        el.style.display = "none";
+      }
+
+      async function fetchProjects() {
+        clearError(errorEl);
+        try {
+          const res = await fetch(API + "/projects/");
+          if (!res.ok) throw new Error("Backend " + res.status + ": " + (await res.text()));
+          const data = await res.json();
+          listEl.innerHTML = "";
+          if (!data.length) {
+            emptyEl.style.display = "block";
+          } else {
+            emptyEl.style.display = "none";
+            data.forEach((p) => {
+              const a = document.createElement("a");
+              a.href = "#";
+              a.className = "project-card";
+              a.innerHTML = "<strong>" + escapeHtml(p.name) + "</strong> <span class='id'>#" + p.id + "</span>";
+              a.onclick = (e) => { e.preventDefault(); openProject(p.id, p.name); };
+              listEl.appendChild(a);
+            });
+          }
+        } catch (err) {
+          showError(errorEl, "Error: " + err.message);
+        }
+      }
+
+      function openProject(id, name) {
+        currentProjectId = id;
+        projectTitleEl.textContent = name;
+        projectListEl.style.display = "none";
+        projectDetailEl.style.display = "block";
+        fetchSnippets();
+        fetchExperiments();
+      }
+
+      async function fetchSnippets() {
+        if (!currentProjectId) return;
+        clearError(snippetErrorEl);
+        try {
+          const res = await fetch(API + "/projects/" + currentProjectId + "/snippets/");
+          if (!res.ok) throw new Error("Backend " + res.status);
+          const data = await res.json();
+          snippetsListEl.innerHTML = "";
+          if (!data.length) {
+            noSnippetsEl.style.display = "block";
+          } else {
+            noSnippetsEl.style.display = "none";
+            data.forEach(function (s) {
+              const li = document.createElement("li");
+              li.className = "snippet-item";
+              li.innerHTML = "<strong>" + escapeHtml(s.title) + "</strong><br><span style='color:var(--text-muted);font-size:0.8125rem'>" + escapeHtml(s.content.slice(0, 120)) + (s.content.length > 120 ? "…" : "") + "</span>";
+              snippetsListEl.appendChild(li);
+            });
+          }
+        } catch (err) {
+          showError(snippetErrorEl, "Error loading snippets: " + err.message);
+        }
+      }
+
+      async function addSnippet() {
+        const title = (snippetTitle.value && snippetTitle.value.trim()) || "";
+        const content = (snippetContent.value && snippetContent.value.trim()) || "";
+        if (!title || !content) return;
+        clearError(snippetErrorEl);
+        addSnippetBtn.disabled = true;
+        try {
+          const res = await fetch(API + "/projects/" + currentProjectId + "/snippets/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title: title, content: content })
+          });
+          if (!res.ok) {
+            const j = await res.json().catch(function () { return {}; });
+            throw new Error(j.detail || res.statusText);
+          }
+          snippetTitle.value = "";
+          snippetContent.value = "";
+          fetchSnippets();
+        } catch (err) {
+          showError(snippetErrorEl, "Add snippet failed: " + err.message);
+        } finally {
+          addSnippetBtn.disabled = false;
+        }
+      }
+
+      function showProjectList() {
+        currentProjectId = null;
+        projectDetailEl.style.display = "none";
+        projectListEl.style.display = "block";
+        fetchProjects();
+      }
+
+      backLink.onclick = (e) => { e.preventDefault(); showProjectList(); };
+
+      async function fetchExperiments() {
+        if (!currentProjectId) return;
+        clearError(expErrorEl);
+        try {
+          const res = await fetch(API + "/projects/" + currentProjectId + "/experiments/");
+          if (!res.ok) throw new Error("Backend " + res.status);
+          const data = await res.json();
+          experimentsListEl.innerHTML = "";
+          if (!data.length) {
+            noExpsEl.style.display = "block";
+          } else {
+            noExpsEl.style.display = "none";
+            data.forEach((exp) => {
+              const div = document.createElement("div");
+              div.className = "exp-block card";
+              div.innerHTML = "<h2 class='card-title'>" + escapeHtml(exp.name) + "</h2><p class='meta'>Model: " + escapeHtml(exp.model_name) + " · Temp: " + exp.temperature + "</p>";
+              const runsContainer = document.createElement("div");
+              runsContainer.className = "runs-container";
+              div.appendChild(runsContainer);
+              const row = document.createElement("div");
+              row.className = "row";
+              const runInput = document.createElement("input");
+              runInput.placeholder = "Type a message and run…";
+              runInput.style.flex = "1";
+              runInput.style.minWidth = "160px";
+              const runBtn = document.createElement("button");
+              runBtn.textContent = "Run";
+              runBtn.className = "btn btn-primary btn-sm";
+              runBtn.onclick = () => runExperiment(exp.id, runInput, div);
+              row.appendChild(runInput);
+              row.appendChild(runBtn);
+              div.appendChild(row);
+              experimentsListEl.appendChild(div);
+              loadRuns(exp.id, runsContainer);
+            });
+          }
+        } catch (err) {
+          showError(expErrorEl, "Error loading experiments: " + err.message);
+        }
+      }
+
+      async function loadRuns(experimentId, container) {
+        try {
+          const res = await fetch(API + "/experiments/" + experimentId + "/runs/");
+          if (!res.ok) return;
+          const runs = await res.json();
+          container.innerHTML = "";
+          runs.slice(-5).reverse().forEach((r) => {
+            const log = document.createElement("div");
+            log.className = "run-bubble";
+            log.innerHTML = "<div class='label'>You</div>" + escapeHtml(r.user_input) + "<div class='response'><span class='label'>Response</span><br>" + escapeHtml(r.ai_response) + "</div>";
+            container.appendChild(log);
+          });
+        } catch (_) {}
+      }
+
+      function escapeHtml(s) {
+        const d = document.createElement("div");
+        d.textContent = s;
+        return d.innerHTML;
+      }
+
+      async function runExperiment(experimentId, inputEl, parentDiv) {
+        const userInput = (inputEl && inputEl.value && inputEl.value.trim()) || "";
+        if (!userInput) return;
+        const runsContainer = parentDiv.querySelector(".runs-container");
+        try {
+          const res = await fetch(API + "/experiments/" + experimentId + "/runs/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ user_input: userInput })
+          });
+          if (!res.ok) {
+            const j = await res.json().catch(() => ({}));
+            throw new Error(j.detail || res.statusText);
+          }
+          inputEl.value = "";
+          if (runsContainer) loadRuns(experimentId, runsContainer);
+        } catch (err) {
+          showError(expErrorEl, "Run failed: " + err.message);
+        }
+      }
+
+      async function addExperiment() {
+        const name = expName.value.trim();
+        if (!name) return;
+        clearError(expErrorEl);
+        addExpBtn.disabled = true;
+        try {
+          const res = await fetch(API + "/projects/" + currentProjectId + "/experiments/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: name,
+              model_name: expModel.value.trim() || "gpt-4o",
+              temperature: parseFloat(expTemp.value) || 0.7,
+              system_prompt: expPrompt.value.trim() || "You are a helpful assistant."
+            })
+          });
+          if (!res.ok) {
+            const j = await res.json().catch(() => ({}));
+            throw new Error(j.detail || res.statusText);
+          }
+          expName.value = "";
+          fetchExperiments();
+        } catch (err) {
+          showError(expErrorEl, "Add experiment failed: " + err.message);
+        } finally {
+          addExpBtn.disabled = false;
+        }
+      }
+
+      async function createProject() {
+        clearError(errorEl);
+        const name = nameInput.value.trim();
+        if (!name) return;
+        createBtn.disabled = true;
+        try {
+          const res = await fetch(API + "/projects/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name }),
+          });
+          if (!res.ok) {
+            const j = await res.json().catch(() => ({}));
+            throw new Error(j.detail || res.statusText);
+          }
+          nameInput.value = "";
+          await fetchProjects();
+        } catch (err) {
+          showError(errorEl, "Failed to create project: " + err.message);
+        } finally {
+          createBtn.disabled = false;
+        }
+      }
+
+      createBtn.addEventListener("click", createProject);
+      nameInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); createProject(); } });
+      addExpBtn.addEventListener("click", addExperiment);
+      addSnippetBtn.addEventListener("click", addSnippet);
+
+      if (window.location.hash && window.location.hash.startsWith("#/projects/")) {
+        const m = window.location.hash.match(/\/projects\/(\d+)/);
+        if (m) openProject(parseInt(m[1], 10), "Project");
+        else fetchProjects();
+      } else {
+        fetchProjects();
+      }
+    </script>
+  </body>
+</html>

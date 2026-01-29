@@ -1,0 +1,50 @@
+/* App-level layout and header polish */
+.app-header {
+  border-bottom: 1px solid hsl(var(--border));
+  background: hsl(var(--card) / 0.7);
+  backdrop-filter: blur(12px);
+}
+
+.app-header .brand {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-size: 1.25rem;
+  background: linear-gradient(135deg, hsl(var(--foreground)) 35%, hsl(263 70% 75%) 65%, hsl(var(--muted-foreground)));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  transition: filter 0.2s;
+}
+
+.app-header .brand:hover {
+  filter: brightness(1.1);
+}
+
+.card-hover {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.card-hover:hover {
+  border-color: hsl(var(--primary) / 0.4);
+  box-shadow: 0 12px 40px -12px rgb(0 0 0 / 0.4), 0 0 0 1px hsl(var(--primary) / 0.08);
+  transform: translateY(-3px);
+}
+
+.run-bubble {
+  border-left: 3px solid hsl(var(--primary));
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.run-bubble:hover {
+  border-left-color: hsl(243 75% 65%);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.15);
+}
+
+.loading-pulse {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
